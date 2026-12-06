@@ -103,7 +103,7 @@ HinnaRadar will use a layered architecture consisting of:
 ## Development Roadmap
 
 - [x] Phase 0 - Project foundation and environment setup
-- [ ] Phase 1 - Backend initialisation
+- [x] Phase 1 - Backend initialisation
 - [ ] Phase 2 - Database design and persistence
 - [ ] Phase 3 - Retailer data collection
 - [ ] Phase 4 - Product matching and normalisation
@@ -206,10 +206,37 @@ logging messages confirming that the embedded Tomcat server
 and BackendApplication have started.
 
 At the current development stage, accessing the root URL
-returns HTTP 404 (Not Found) because no application endpoints
-have been implemented yet.
+returns HTTP 404 (Not Found) because no endpoint has been
+mapped to the root path.
 
 This is expected behaviour.
+
+### Verify the Health Endpoint
+
+The backend provides an initial REST API health endpoint:
+
+`GET /api/health`
+
+When the application is running on the default port, the
+endpoint is available at:
+
+http://localhost:8080/api/health
+
+If the application is running on the alternative port:
+
+http://localhost:8081/api/health
+
+A successful request returns HTTP 200 (OK) with the
+following JSON response:
+
+```json
+{
+  "status": "UP"
+}
+```
+
+The endpoint confirms that the backend application is
+running and capable of processing HTTP requests.
 
 ### Stop the Backend
 
@@ -230,13 +257,17 @@ The backend currently supports:
 
 - Maven Wrapper-based builds
 - Automated application context testing
+- Automated REST API endpoint testing using MockMvc
 - Embedded Tomcat web server
 - Configurable HTTP port
+- Initial REST API health endpoint (`GET /api/health`)
+- JSON responses
 - Graceful application shutdown
 
 Product management, database persistence, retailer
-integrations, price collection, REST API endpoints and
-frontend functionality have not yet been implemented.
+integrations, price collection, product-related REST API
+endpoints and frontend functionality have not yet been
+implemented.
 
 The features and technologies described in this document
 represent the planned project scope and may evolve during
