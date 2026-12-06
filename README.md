@@ -65,8 +65,8 @@ data availability and applicable access restrictions.
 
 | Component | Technology |
 | --- | --- |
-| Backend | Java 21, Spring Boot |
-| Build Tool | Maven |
+| Backend | Java 21, Spring Boot 4.2.0 |
+| Build Tool | Maven 3.10.2, Maven Wrapper |
 | Database | PostgreSQL |
 | Frontend | React, TypeScript |
 | API | REST, JSON |
@@ -75,6 +75,10 @@ data availability and applicable access restrictions.
 | CI/CD | GitHub Actions |
 | Version Control | Git, GitHub |
 | Development IDE | IntelliJ IDEA |
+
+The backend and build tool are implemented. The remaining
+technologies represent the planned technology stack and will
+be introduced during subsequent development phases.
 
 ## Planned Architecture
 
@@ -98,7 +102,7 @@ HinnaRadar will use a layered architecture consisting of:
 
 ## Development Roadmap
 
-- [ ] Phase 0 - Project foundation and environment setup
+- [x] Phase 0 - Project foundation and environment setup
 - [ ] Phase 1 - Backend initialisation
 - [ ] Phase 2 - Database design and persistence
 - [ ] Phase 3 - Retailer data collection
@@ -110,12 +114,129 @@ HinnaRadar will use a layered architecture consisting of:
 
 ## Getting Started
 
-Installation and configuration instructions will be added
-once the initial application components are implemented.
+### Prerequisites
+
+- Java Development Kit (JDK) 21
+- Git
+- Internet connection for initial dependency resolution
+
+IntelliJ IDEA is the recommended development environment.
+
+A separate Maven installation is not required because the
+project includes the Maven Wrapper.
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/lisetemyyrsepp/hinnaradar.git
+cd hinnaradar
+```
+
+### Backend Setup
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+### Build and Verify
+
+Windows (PowerShell):
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Linux and macOS:
+
+```bash
+./mvnw clean verify
+```
+
+This command compiles the application, executes automated
+tests and packages the backend application.
+
+A successful build reports `BUILD SUCCESS`.
+
+### Run the Backend
+
+Windows (PowerShell):
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Linux and macOS:
+
+```bash
+./mvnw spring-boot:run
+```
+
+By default, the backend runs at:
+
+http://localhost:8080
+
+### Alternative Port
+
+If port 8080 is already occupied by another application,
+the backend can be started on an alternative port without
+modifying the shared application configuration.
+
+Windows (PowerShell):
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"
+```
+
+Linux and macOS:
+
+```bash
+./mvnw spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"
+```
+
+The backend will then be available at:
+
+http://localhost:8081
+
+### Verify Application Startup
+
+Successful application startup is indicated by Spring Boot
+logging messages confirming that the embedded Tomcat server
+and BackendApplication have started.
+
+At the current development stage, accessing the root URL
+returns HTTP 404 (Not Found) because no application endpoints
+have been implemented yet.
+
+This is expected behaviour.
+
+### Stop the Backend
+
+Press `Ctrl+C` in the terminal running the application.
+
+Spring Boot will perform a graceful shutdown.
+
+On Windows, confirm batch job termination if prompted.
 
 ## Development Status
 
 HinnaRadar is currently in the initial development phase.
+
+The Spring Boot backend foundation has been established
+using Java 21 and Maven.
+
+The backend currently supports:
+
+- Maven Wrapper-based builds
+- Automated application context testing
+- Embedded Tomcat web server
+- Configurable HTTP port
+- Graceful application shutdown
+
+Product management, database persistence, retailer
+integrations, price collection, REST API endpoints and
+frontend functionality have not yet been implemented.
 
 The features and technologies described in this document
 represent the planned project scope and may evolve during
