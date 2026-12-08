@@ -67,18 +67,23 @@ data availability and applicable access restrictions.
 | --- | --- |
 | Backend | Java 21, Spring Boot 4.2.0 |
 | Build Tool | Maven 3.10.2, Maven Wrapper |
-| Database | PostgreSQL |
+| Database | PostgreSQL 18 |
+| Persistence | Spring Data JPA, Hibernate |
+| Database Migrations | Flyway |
 | Frontend | React, TypeScript |
 | API | REST, JSON |
-| Testing | JUnit, Mockito |
-| Containerisation | Docker |
+| Testing | JUnit, Mockito, Testcontainers |
+| Containerisation | Docker, Docker Compose |
 | CI/CD | GitHub Actions |
 | Version Control | Git, GitHub |
 | Development IDE | IntelliJ IDEA |
 
-The backend and build tool are implemented. The remaining
-technologies represent the planned technology stack and will
-be introduced during subsequent development phases.
+The backend foundation, build tooling, local database
+infrastructure, persistence configuration, database migrations
+and automated testing foundation have been implemented.
+
+The remaining planned technologies will be introduced during
+subsequent development phases.
 
 ## Planned Architecture
 
@@ -97,8 +102,13 @@ HinnaRadar will use a layered architecture consisting of:
     |-- frontend/
     |-- docs/
     |-- .github/
+    |-- compose.yaml
+    |-- .env.example
     |-- .gitignore
     |-- README.md
+
+The local `.env` file is created from `.env.example`
+and is excluded from version control.
 
 ## Development Roadmap
 
@@ -118,12 +128,19 @@ HinnaRadar will use a layered architecture consisting of:
 
 - Java Development Kit (JDK) 21
 - Git
+- Docker with Docker Compose
 - Internet connection for initial dependency resolution
+  and Docker image downloads
 
 IntelliJ IDEA is the recommended development environment.
 
+Docker Desktop is recommended for Windows and macOS.
+
 A separate Maven installation is not required because the
 project includes the Maven Wrapper.
+
+Docker must be running when starting the local database
+or executing PostgreSQL integration tests.
 
 ### Clone the Repository
 
@@ -131,6 +148,66 @@ project includes the Maven Wrapper.
 git clone https://github.com/lisetemyyrsepp/hinnaradar.git
 cd hinnaradar
 ```
+### Local Environment Configuration
+
+From the repository root, create a local `.env` file
+using the provided environment configuration template.
+
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux and macOS:
+
+```bash
+cp .env.example .env
+```
+
+If a local `.env` file already exists, do not overwrite it
+unless intentionally resetting the local configuration.
+
+Review the environment variables and configure the local
+database credentials as necessary.
+
+The `.env` file contains local environment configuration
+and must not be committed to version control.
+
+The `.env.example` file provides the configuration template
+for other developers.
+
+### Start the Local Database
+
+From the repository root, start PostgreSQL:
+
+```bash
+docker compose up -d
+```
+
+Verify the database container status:
+
+```bash
+docker compose ps
+```
+
+Wait until the PostgreSQL container reports a healthy status
+before starting the backend application.
+
+The default local PostgreSQL connection uses:
+
+| Setting | Value |
+| --- | --- |
+| Host | 127.0.0.1 |
+| Host Port | 5434 |
+| Container Port | 5432 |
+| Database | Configured in `.env` |
+| Username | Configured in `.env` |
+| Password | Configured in `.env` |
+
+PostgreSQL data is stored in a persistent Docker volume.
+The database contents are preserved when the container
+is stopped or recreated without removing the volume.
 
 ### Backend Setup
 
@@ -159,7 +236,30 @@ tests and packages the backend application.
 
 A successful build reports `BUILD SUCCESS`.
 
+Automated PostgreSQL integration tests use Testcontainers
+to provision an isolated, temporary PostgreSQL database.
+
+The local Docker Compose database does not need to be
+running when executing automated tests.
+
+Docker itself must be running.
+
+The automated tests currently verify:
+
+- Spring Boot application context initialisation
+- PostgreSQL database connectivity
+- Successful application of the initial Flyway migration
+- REST API health endpoint behaviour
+
+The temporary test database is managed by Testcontainers
+and is separate from the persistent local development database.
+
 ### Run the Backend
+
+Ensure that the local PostgreSQL container is running
+and healthy before starting the backend.
+
+Run the following commands from the `backend` directory.
 
 Windows (PowerShell):
 
@@ -246,6 +346,56 @@ Spring Boot will perform a graceful shutdown.
 
 On Windows, confirm batch job termination if prompted.
 
+### Stop the Local Database
+
+After stopping the backend application, navigate to the
+repository root and execute:
+
+```bash
+docker compose down
+```
+
+This removes the database container and Compose network
+while preserving the persistent database volume.
+
+Do not use `docker compose down -v` unless intentionally
+deleting the local database data.
+
+### Database Migrations
+
+Database schema changes are managed by Flyway.
+
+Migration scripts are located in:
+
+`backend/src/main/resources/db/migration/`
+
+Versioned migration scripts follow the naming convention:
+
+`V<version>__<description>.sql`
+
+The initial migration is:
+
+`V1__initialize_database.sql`
+
+Flyway automatically validates and applies pending migrations
+during backend application startup.
+
+Applied migrations are recorded in the
+`flyway_schema_history` database table.
+
+Previously applied versioned migrations must not be modified.
+Subsequent schema changes must be introduced through new
+versioned migration scripts.
+
+Hibernate is configured to validate the database schema
+rather than automatically create or modify it.
+
+Flyway's destructive clean operation is disabled.
+
+The initial migration establishes the database migration
+foundation. Application domain tables will be introduced
+through subsequent migrations.
+
 ## Development Status
 
 HinnaRadar is currently in the initial development phase.
@@ -255,29 +405,26 @@ using Java 21 and Maven.
 
 The backend currently supports:
 
-- Maven Wrapper-based builds
-- Automated application context testing
-- Automated REST API endpoint testing using MockMvc
-- Embedded Tomcat web server
-- Configurable HTTP port
-- Initial REST API health endpoint (`GET /api/health`)
-- JSON responses
-- Graceful application shutdown
+- REST API health endpoint
+- Local PostgreSQL 18 database infrastructure
+- Persistent database storage using Docker volumes
+- Environment-based database configuration
+- Spring Data JPA and Hibernate integration
+- Version-controlled database migrations using Flyway
+- Automated PostgreSQL integration testing using Testcontainers
+- Independent development and testing databases
 
-Product management, database persistence, retailer
-integrations, price collection, product-related REST API
-endpoints and frontend functionality have not yet been
-implemented.
+Database domain modelling, entity implementation and
+repository development will be introduced during subsequent
+development tasks.
 
-The features and technologies described in this document
-represent the planned project scope and may evolve during
-development.
+## Data Accuracy
+
+Displayed prices may differ from actual in-store or online
+checkout prices. Data availability and accuracy depend on
+the respective retailer and the time of collection.
 
 ## Disclaimer
 
 HinnaRadar is an independent project and is not affiliated
 with any grocery retailer.
-
-Displayed prices may differ from actual in-store or online
-checkout prices. Data availability and accuracy depend on
-the respective retailer and the time of collection.
