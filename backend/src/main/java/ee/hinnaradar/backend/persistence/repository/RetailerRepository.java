@@ -17,4 +17,12 @@ public interface RetailerRepository
 
     List<Retailer>
             findAllByActiveTrueAndCollectionEnabledTrueOrderByIdAsc();
+
+    @org.springframework.data.jpa.repository.Lock(
+            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query(
+            "select r from Retailer r where r.id = :id")
+    Optional<Retailer> findByIdForUpdate(
+            @org.springframework.data.repository.query.Param("id")
+            Long id);
 }

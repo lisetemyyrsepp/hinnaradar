@@ -71,4 +71,33 @@ public interface CollectionRunRepository
                 retailerId,
                 CollectionStatus.SUCCESS);
     }
+
+    @org.springframework.data.jpa.repository.Lock(
+            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query(
+            "select r from CollectionRun r where r.id = :id")
+    Optional<CollectionRun> findByIdForUpdate(
+            @org.springframework.data.repository.query.Param("id")
+            Long id);
+
+    @org.springframework.data.jpa.repository.Lock(
+            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("""
+            select r from CollectionRun r
+            where r.retailer.id = :retailerId
+            and r.status = :status
+            """)
+    Optional<CollectionRun> findByRetailerAndStatusForUpdate(
+            @org.springframework.data.repository.query.Param("retailerId")
+            Long retailerId,
+            @org.springframework.data.repository.query.Param("status")
+            CollectionStatus status);
+
+    default Optional<CollectionRun> findRunningRunForUpdate(
+            Long retailerId) {
+
+        return findByRetailerAndStatusForUpdate(
+                retailerId,
+                CollectionStatus.RUNNING);
+    }
 }
