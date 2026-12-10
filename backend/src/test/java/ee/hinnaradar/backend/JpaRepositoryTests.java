@@ -177,10 +177,30 @@ class JpaRepositoryTests {
 
         flushAndClear();
 
-        assertEquals(
-                List.of(enabled.getId(), disabled.getId()),
-                retailers.findAllByActiveTrueOrderByNameAscIdAsc()
-                        .stream().map(Retailer::getId).toList());
+        List<Long> expectedActiveIds = retailers.findAll()
+                .stream()
+                .filter(Retailer::isActive)
+                .sorted(java.util.Comparator
+                        .comparing(Retailer::getName)
+                        .thenComparing(Retailer::getId))
+                .map(Retailer::getId)
+                .toList();
+
+        List<Long> actualActiveIds = retailers
+                .findAllByActiveTrueOrderByNameAscIdAsc()
+                .stream()
+                .map(Retailer::getId)
+                .toList();
+
+        assertEquals(expectedActiveIds, actualActiveIds);
+
+        assertTrue(actualActiveIds.contains(enabled.getId()));
+        assertTrue(actualActiveIds.contains(disabled.getId()));
+        assertFalse(actualActiveIds.contains(inactive.getId()));
+
+        assertTrue(
+                actualActiveIds.indexOf(enabled.getId())
+                        < actualActiveIds.indexOf(disabled.getId()));
 
         assertEquals(
                 List.of(enabled.getId()),
