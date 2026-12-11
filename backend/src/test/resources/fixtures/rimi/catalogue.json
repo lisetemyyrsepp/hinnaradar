@@ -1,0 +1,53 @@
+{
+  "products": [
+    {
+      "id": "synthetic-milk-001",
+      "name": "Synthetic milk 1500 ml",
+      "brand": "Fixture brand",
+      "category": "Dairy",
+      "originalQuantity": "1500 ml",
+      "price": {
+        "complete": true,
+        "currency": "EUR",
+        "basis": "PACKAGE",
+        "quantity": 1500,
+        "quantityUnit": "ML",
+        "packCount": 1,
+        "sellingPrice": 1.29,
+        "regularPrice": 1.59,
+        "loyaltyPrice": 1.19,
+        "unitPrice": 0.86,
+        "unitPriceUnit": "L",
+        "depositAmount": null,
+        "availability": "IN_STOCK",
+        "promotionDescription": "Synthetic promotion",
+        "promotionStartAt": null,
+        "promotionEndAt": null
+      }
+    },
+    {
+      "id": "synthetic-rice-001",
+      "name": "Synthetic rice 500 g",
+      "originalQuantity": "500 g",
+      "price": {
+        "complete": true,
+        "currency": "EUR",
+        "basis": "PACKAGE",
+        "quantity": 500,
+        "quantityUnit": "G",
+        "packCount": 1,
+        "sellingPrice": 1.50,
+        "regularPrice": null,
+        "loyaltyPrice": null,
+        "unitPrice": 3.00,
+        "unitPriceUnit": "KG",
+        "depositAmount": null,
+        "availability": "IN_STOCK",
+        "promotionDescription": null,
+        "promotionStartAt": null,
+        "promotionEndAt": null
+      }
+    }
+  ],
+  "nextCursor": null
+}
