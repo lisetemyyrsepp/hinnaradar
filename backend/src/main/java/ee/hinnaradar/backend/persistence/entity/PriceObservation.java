@@ -99,6 +99,11 @@ public class PriceObservation {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "partial_coverage", nullable = false, updatable = false)
+    private boolean partialCoverage;
+
+    public boolean isPartialCoverage() { return partialCoverage; }
+
     protected PriceObservation() {
     }
 
@@ -183,6 +188,9 @@ public class PriceObservation {
         private final CollectionRun collectionRun;
         private final PriceBasis priceBasis;
         private final Instant observedAt;
+
+        private boolean partialCoverage;
+        public Builder partialCoverage(boolean value) { this.partialCoverage = value; return this; }
 
         private Product productAtObservation;
         private BigDecimal quantityAtObservation;
@@ -361,6 +369,7 @@ public class PriceObservation {
             observation.regularPrice = regularPrice;
             observation.loyaltyPrice = loyaltyPrice;
             observation.currency = "EUR";
+            observation.partialCoverage = partialCoverage;
             observation.unitPrice = unitPrice;
             observation.unitPriceUnit = unitPriceUnit;
             observation.depositAmount = depositAmount;
