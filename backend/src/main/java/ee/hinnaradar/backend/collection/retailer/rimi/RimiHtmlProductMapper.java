@@ -13,10 +13,23 @@ public final class RimiHtmlProductMapper {
             var unit = switch (p.unit() == null ? "" : p.unit()) {
                 case "tk" -> QuantityUnit.PCS; case "kg" -> QuantityUnit.KG; case "l" -> QuantityUnit.L; default -> null;
             };
-            state = new CollectedPriceState(false, basis, null, null, null, p.sellingPrice(), p.regularPrice(), null,
+            var quantity = normalizeQuantity(p.quantityText());
+            state = new CollectedPriceState(false, basis, quantity == null ? null : quantity.amount(), quantity == null ? null : quantity.unit(), null, p.sellingPrice(), p.regularPrice(), null,
                 unit == null ? null : p.unitPrice(), p.unitPrice() == null ? null : unit, null, availability, p.promotionText(), null, null, true);
         }
         return new CollectedProduct(p.id(), p.name(), null, p.brand(), p.category(), p.quantityText(), null,
             p.productUrl().toString(), p.imageUrl() == null ? null : p.imageUrl().toString(), state);
+    }
+    private record Quantity(BigDecimal amount, QuantityUnit unit) {}
+    private static Quantity normalizeQuantity(String raw) {
+        if (raw == null) return null;
+        var m = java.util.regex.Pattern.compile("(?i)^([0-9]+(?:[.,][0-9]+)?)\\s*(kg|g|ml|l)$").matcher(raw.strip());
+        if (!m.matches()) return null;
+        var amount = new BigDecimal(m.group(1).replace(',', '.'));
+        String unit = m.group(2).toLowerCase(java.util.Locale.ROOT);
+        if (unit.equals("g") || unit.equals("ml")) amount = amount.movePointLeft(3);
+        amount = amount.stripTrailingZeros();
+        if (amount.signum() <= 0 || amount.scale() > 4 || amount.compareTo(new BigDecimal("100000000")) >= 0) return null;
+        return new Quantity(amount, unit.equals("g") || unit.equals("kg") ? QuantityUnit.KG : QuantityUnit.L);
     }
 }

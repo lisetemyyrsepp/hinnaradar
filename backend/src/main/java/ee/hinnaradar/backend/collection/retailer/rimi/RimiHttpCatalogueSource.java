@@ -23,6 +23,7 @@ public final class RimiHttpCatalogueSource {
     public void collect(URI first, Consumer<RimiHtmlCatalogueParser.Product> sink) throws Exception {
         Objects.requireNonNull(sink);
         validate(first);
+        if (pageNumber(first) != 1) throw new IllegalArgumentException("Expected first page");
         var pages = new HashSet<URI>();
         var ids = new HashSet<String>();
         URI current = first;
@@ -42,6 +43,11 @@ public final class RimiHttpCatalogueSource {
             }
             current = page.nextPage();
             if (current == null) return;
+            validate(current);
+            if (!first.getPath().equals(current.getPath())
+                    || pageNumber(current) != n + 2
+                    || pageSize(current) != pageSize(first))
+                throw new IllegalStateException("Invalid pagination progression");
         }
         throw new IllegalStateException("Page limit exceeded");
     }
@@ -53,5 +59,23 @@ public final class RimiHttpCatalogueSource {
                 || !uri.normalize().equals(uri)
                 || (uri.getRawQuery() != null && !uri.getRawQuery().matches("(?:currentPage=[1-9][0-9]{0,5}|pageSize=(?:20|40|60|80))(?:&(?:currentPage=[1-9][0-9]{0,5}|pageSize=(?:20|40|60|80)))?")))
             throw new IllegalArgumentException("Unapproved catalogue URL");
+        parameters(uri);
+    }
+    private static java.util.Map<String, Integer> parameters(URI uri) {
+        var result = new java.util.HashMap<String, Integer>();
+        if (uri.getRawQuery() != null) {
+            for (String parameter : uri.getRawQuery().split("&")) {
+                String[] pair = parameter.split("=");
+                if (result.putIfAbsent(pair[0], Integer.parseInt(pair[1])) != null)
+                    throw new IllegalArgumentException("Duplicate pagination parameter");
+            }
+        }
+        return result;
+    }
+    private static int pageNumber(URI uri) {
+        return parameters(uri).getOrDefault("currentPage", 1);
+    }
+    private static int pageSize(URI uri) {
+        return parameters(uri).getOrDefault("pageSize", 40);
     }
 }

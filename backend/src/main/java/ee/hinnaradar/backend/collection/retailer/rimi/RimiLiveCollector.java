@@ -12,6 +12,8 @@ public final class RimiLiveCollector implements RetailerCollector {
     public String retailerCode() { return "rimi"; }
     public void collect(CollectionContext context, CollectedProductSink sink) throws Exception {
         if (!retailerCode().equals(context.retailerCode())) throw new IllegalArgumentException("Wrong retailer");
+        if (context.triggerType() != ee.hinnaradar.backend.persistence.enums.CollectionTriggerType.MANUAL)
+            throw new IllegalArgumentException("Rimi pilot requires manual execution");
         var mapper = new RimiHtmlProductMapper();
         source.collect(first, p -> sink.accept(mapper.map(p)));
     }

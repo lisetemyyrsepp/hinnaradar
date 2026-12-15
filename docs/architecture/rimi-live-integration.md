@@ -35,3 +35,26 @@
 Rimi catalogue extraction and persistence are technically feasible
 for the tested samples. The integration is not yet approved or
 enabled for unattended production collection.
+## Controlled collection execution
+### Implementation
+- Conditional Rimi collector registration.
+- Independent database activation safeguard.
+- Manual collection execution only.
+- Integration with collection ownership and heartbeat management.
+- Initial scope restricted to the milk category.
+- Maximum one catalogue page and 20 products.
+- Normalization of simple mass and volume quantities.
+- Independent preservation of advertised unit prices.
+- Strict pagination parameter and progression validation.
+### Validation
+- 3 new controlled execution integration tests.
+- 4 new quantity normalization tests.
+- 6 additional pagination tests.
+- Clean regression: 377 tests, 0 failures, 0 errors,
+  1 expected optional sample test skip.
+### Remaining limitations
+- Production activation remains disabled by default.
+- Controlled live network validation is deferred.
+- Production data access and reuse eligibility remain unresolved.
+- Ambiguous quantities and multipacks are not normalized.
+- Default pagination size of 40 is based on observed samples.
