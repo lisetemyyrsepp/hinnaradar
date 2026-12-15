@@ -52,4 +52,40 @@ class RimiHttpCatalogueSourceTests {
         assertThrows(IllegalStateException.class, () -> source(2,1).collect(FIRST,p -> ids.add(p.id())));
         assertEquals(List.of("1"),ids);
     }
+
+    @Test void rejectsDuplicateParametersBeforeNetwork() {
+        URI bad = URI.create(FIRST + "?currentPage=1&currentPage=2");
+        assertThrows(IllegalArgumentException.class, () -> source(2,2).collect(bad,p -> {}));
+        verifyNoInteractions(http);
+    }
+    @Test void rejectsNonInitialPageBeforeNetwork() {
+        assertThrows(IllegalArgumentException.class, () -> source(2,2).collect(SECOND,p -> {}));
+        verifyNoInteractions(http);
+    }
+    @Test void rejectsSkippedPage() throws Exception {
+        URI bad = URI.create(FIRST + "?currentPage=3");
+        page(FIRST,"1",bad);
+        assertThrows(IllegalStateException.class, () -> source(3,3).collect(FIRST,p -> {}));
+        verify(http,never()).get(new CollectionHttpRequest("rimi",bad));
+    }
+    @Test void rejectsChangedPageSize() throws Exception {
+        URI bad = URI.create(FIRST + "?currentPage=2&pageSize=80");
+        page(FIRST,"1",bad);
+        assertThrows(IllegalStateException.class, () -> source(2,2).collect(FIRST,p -> {}));
+        verify(http,never()).get(new CollectionHttpRequest("rimi",bad));
+    }
+    @Test void acceptsExplicitDefaultPageSize() throws Exception {
+        URI next = URI.create(FIRST + "?pageSize=40&currentPage=2");
+        page(FIRST,"1",next); page(next,"2",null);
+        var ids = new ArrayList<String>();
+        source(2,2).collect(FIRST,p -> ids.add(p.id()));
+        assertEquals(List.of("1","2"),ids);
+    }
+    @Test void rejectsBackwardPage() throws Exception {
+        page(FIRST,"1",SECOND);
+        URI back = URI.create(FIRST + "?currentPage=1");
+        page(SECOND,"2",back);
+        assertThrows(IllegalStateException.class, () -> source(3,3).collect(FIRST,p -> {}));
+        verify(http,never()).get(new CollectionHttpRequest("rimi",back));
+    }
 }
