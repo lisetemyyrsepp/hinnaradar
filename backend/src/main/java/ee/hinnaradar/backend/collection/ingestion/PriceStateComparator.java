@@ -22,7 +22,8 @@ public final class PriceStateComparator {
         Objects.requireNonNull(previous, "previous");
         Objects.requireNonNull(candidate, "candidate");
 
-        return Objects.equals(
+        return previous.isPartialCoverage() == candidate.isPartialCoverage()
+                && Objects.equals(
                         productId(previous.getProductAtObservation()),
                         productId(candidate.getProductAtObservation()))
 

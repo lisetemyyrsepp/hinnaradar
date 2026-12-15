@@ -79,7 +79,7 @@ public class CollectionIngestionService {
 
         CollectedPriceState state = collected.priceState();
 
-        boolean complete = state != null && state.complete();
+        boolean complete = state != null && state.persistable();
 
         // Collection runs for a retailer are mutually exclusive.
         // A listing seen since this run started has already been
@@ -241,6 +241,7 @@ public class CollectionIngestionService {
                         state.quantity(),
                         state.quantityUnit(),
                         state.packCount())
+                .partialCoverage(state.partialCoverage())
                 .sellingPrice(state.sellingPrice())
                 .regularPrice(state.regularPrice())
                 .loyaltyPrice(state.loyaltyPrice())

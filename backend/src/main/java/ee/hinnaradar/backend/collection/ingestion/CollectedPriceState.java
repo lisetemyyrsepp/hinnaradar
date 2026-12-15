@@ -33,10 +33,32 @@ public record CollectedPriceState(
         AvailabilityStatus availabilityStatus,
         String promotionDescription,
         Instant promotionStartAt,
+        Instant promotionEndAt, boolean partialCoverage) {
+
+    public CollectedPriceState(        boolean complete,
+        PriceBasis priceBasis,
+        BigDecimal quantity,
+        QuantityUnit quantityUnit,
+        Integer packCount,
+        BigDecimal sellingPrice,
+        BigDecimal regularPrice,
+        BigDecimal loyaltyPrice,
+        BigDecimal unitPrice,
+        QuantityUnit unitPriceUnit,
+        BigDecimal depositAmount,
+        AvailabilityStatus availabilityStatus,
+        String promotionDescription,
+        Instant promotionStartAt,
         Instant promotionEndAt) {
+        this(complete, priceBasis, quantity, quantityUnit, packCount, sellingPrice, regularPrice, loyaltyPrice, unitPrice, unitPriceUnit, depositAmount, availabilityStatus, promotionDescription, promotionStartAt, promotionEndAt, false);
+    }
+
+    public boolean persistable() { return complete || partialCoverage; }
 
     public CollectedPriceState {
-        if (complete) {
+        if (complete && partialCoverage) throw new IllegalArgumentException("Conflicting coverage");
+        if (partialCoverage && sellingPrice == null && availabilityStatus != AvailabilityStatus.UNAVAILABLE) throw new IllegalArgumentException("No reliable price or unavailability");
+        if (complete || partialCoverage) {
             Objects.requireNonNull(priceBasis, "priceBasis");
             Objects.requireNonNull(
                     availabilityStatus, "availabilityStatus");
