@@ -10,6 +10,9 @@ public interface RetailerCollector {
 
     String retailerCode();
 
+    /** Scheduled execution requires explicit adapter opt-in. */
+    default boolean supportsScheduling() { return false; }
+
     void collect(
             CollectionContext context,
             CollectedProductSink sink) throws Exception;
