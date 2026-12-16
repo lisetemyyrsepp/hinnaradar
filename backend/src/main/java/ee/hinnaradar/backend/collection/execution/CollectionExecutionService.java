@@ -61,6 +61,16 @@ public class CollectionExecutionService {
             Long retailerId,
             CollectionTriggerType triggerType) {
 
+        return executeInternal(retailerId, triggerType, false);
+    }
+
+    @Transactional(propagation = Propagation.NEVER)
+    public CollectionExecutionResult executeDue(Long retailerId) {
+        return executeInternal(retailerId, CollectionTriggerType.SCHEDULED, true);
+    }
+
+    private CollectionExecutionResult executeInternal(Long retailerId,
+            CollectionTriggerType triggerType, boolean dueOnly) {
         Objects.requireNonNull(retailerId, "retailerId");
         Objects.requireNonNull(triggerType, "triggerType");
 
@@ -71,7 +81,11 @@ public class CollectionExecutionService {
         RetailerCollector collector =
                 registry.requireCollector(retailer.getCode());
 
-        Long runId = ownership.acquire(retailerId, triggerType);
+        if (dueOnly && !collector.supportsScheduling()) {
+            throw new CollectionOwnershipException("Collector does not support scheduling");
+        }
+        Long runId = dueOnly ? ownership.acquireDue(retailerId, retailer.getCode())
+                : ownership.acquire(retailerId, triggerType);
 
         log.info(
                 "Collection started: retailerId={}, runId={}, trigger={}",

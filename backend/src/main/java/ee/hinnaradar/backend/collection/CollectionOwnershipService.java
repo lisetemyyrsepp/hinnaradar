@@ -61,6 +61,16 @@ public class CollectionOwnershipService {
             Long retailerId,
             CollectionTriggerType triggerType) {
 
+        return acquireInternal(retailerId, triggerType, null);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public Long acquireDue(Long retailerId, String expectedCode) {
+        return acquireInternal(retailerId, CollectionTriggerType.SCHEDULED,
+                Objects.requireNonNull(expectedCode));
+    }
+
+    private Long acquireInternal(Long retailerId, CollectionTriggerType triggerType, String expectedCode) {
         Objects.requireNonNull(retailerId, "retailerId");
         Objects.requireNonNull(triggerType, "triggerType");
 
@@ -81,6 +91,15 @@ public class CollectionOwnershipService {
                 runs.findRunningRunForUpdate(retailerId);
 
         Instant now = databaseClock.now();
+
+        if (expectedCode != null) {
+            if (!expectedCode.equals(retailer.getCode()) ||
+                    !ee.hinnaradar.backend.collection.scheduling.CollectionDuePolicy.isDue(
+                            runs.findFirstByRetailer_IdOrderByStartedAtDescIdDesc(retailerId),
+                            retailer.getCollectionIntervalMinutes(), now)) {
+                throw new CollectionOwnershipException("Retailer is no longer due: " + retailerId);
+            }
+        }
 
         if (existing.isPresent()) {
             CollectionRun previous = existing.get();
