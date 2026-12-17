@@ -58,3 +58,37 @@ enabled for unattended production collection.
 - Production data access and reuse eligibility remain unresolved.
 - Ambiguous quantities and multipacks are not normalized.
 - Default pagination size of 40 is based on observed samples.
+## Live end-to-end validation - 2026-12-17
+### Implementation
+- Added RimiLiveValidationTests.
+- Uses the actual shared HTTP client and PostgreSQL 18 Testcontainers.
+- Requires explicit HINNARADAR_RIMI_LIVE=true opt-in.
+- Manual execution only; automatic scheduling disabled.
+- One catalogue page and maximum 20 products per run.
+- One HTTP attempt, no redirects, 10-second request interval.
+### Observed results
+- Two successful live collection runs.
+- 15 genuine product listings discovered in each run.
+- 13 products with selling and unit prices.
+- 2 explicitly unavailable products.
+- First run: 15 products and 15 price observations created.
+- Second run: 15 products updated, no duplicate observations.
+- Zero collection errors in both runs.
+- First run duration: 2.69 seconds.
+- Second run duration: 9.48 seconds.
+- Dedicated live test: 1 passed, 0 failures, 0 errors.
+- Full regression: 419 tests, 417 passed, 2 expected skips,
+  0 failures, 0 errors.
+### Remaining limitations
+- Production data access and reuse eligibility remain unresolved.
+- Continuous and full-catalogue collection remain unvalidated.
+- Character encoding anomalies observed in exported console output
+  require investigation; database corruption is not established.
+- Genuine observations were stored in an isolated test database.
+- No production retailer activation or scheduling changes.
+- Live price-change detection was not observed during this pilot;
+  controlled tests cover changed-price persistence.
+### Conclusion
+The bounded live Rimi integration is technically validated.
+Production collection remains disabled by default.
+Issue #29 remains open pending data usage eligibility.
