@@ -17,4 +17,6 @@ public interface BrandRepository
     Page<Brand> findByNormalizedNameContainingOrderByNormalizedNameAscIdAsc(
             String normalizedName,
             Pageable pageable);
+
+    Page<Brand> findAllByOrderByNormalizedNameAscIdAsc(Pageable pageable);
 }
