@@ -21,6 +21,11 @@ final class ProductApiException extends RuntimeException {
         return new ProductApiException(HttpStatus.NOT_FOUND, "PRODUCT_NOT_FOUND", "Product not found");
     }
 
+    static ProductApiException comparisonTooLarge() {
+        return new ProductApiException(HttpStatus.CONFLICT, "COMPARISON_TOO_LARGE",
+                "Product has too many matched listings for a complete price comparison");
+    }
+
     HttpStatus status() { return status; }
     String code() { return code; }
 }
