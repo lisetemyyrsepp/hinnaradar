@@ -1,10 +1,11 @@
 import { ApiError, isAbortError } from './errors';
 import {
   decodeBrand, decodeCategoryOption, decodePage, decodeProduct, decodeProductDetails,
+  decodePriceComparison,
 } from './decoders';
 import type {
   BrandSummary, CategoryOption, Page, PageParams, ProductDetails,
-  ProductSearchParams, ProductSummary,
+  ProductSearchParams, ProductSummary, ProductPriceComparison,
 } from './types';
 
 export const DEFAULT_PAGE_SIZE = 20;
@@ -71,7 +72,8 @@ async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
     try {
       const body: unknown = await response.json();
       if (typeof body === 'object' && body !== null && 'code' in body &&
-          (body.code === 'INVALID_REQUEST' || body.code === 'PRODUCT_NOT_FOUND')) {
+          (body.code === 'INVALID_REQUEST' || body.code === 'PRODUCT_NOT_FOUND' ||
+           body.code === 'COMPARISON_TOO_LARGE')) {
         code = body.code;
       }
     } catch (error) {
@@ -124,4 +126,13 @@ export async function getProductDetails(id: number, signal?: AbortSignal): Promi
     throw new ApiError('invalid-response', 'Catalogue response returned an unexpected product');
   }
   return product;
+}
+
+/** Fetch the complete bounded comparison; no query parameters or local ranking policy. */
+export async function getProductPriceComparison(
+  id: number,
+  signal?: AbortSignal,
+): Promise<ProductPriceComparison> {
+  const json = await getJson('/api/products/' + requireId(id, 'id') + '/prices', signal);
+  return decodePriceComparison(json, id);
 }

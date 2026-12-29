@@ -1,11 +1,14 @@
 # HinnaRadar frontend
 
-React, TypeScript and Vite frontend for the canonical product discovery API.
+React, TypeScript and Vite frontend for the canonical product discovery,
+product details and current stored-price comparison APIs.
 The interface is in Estonian. It supports product search, brand and category
-filters, pagination, product cards, loading and error states.
+filters, pagination, product cards, product detail routes and retailer
+price comparison, including loading and error states.
 
 See [frontend product discovery architecture](../docs/architecture/frontend-product-discovery.md)
-for the API contract, safeguards, implementation and validation details.
+and [frontend product details architecture](../docs/architecture/frontend-product-details.md)
+for API contracts, safeguards, implementation and validation details.
 
 ## Local development (Windows PowerShell)
 
@@ -52,8 +55,12 @@ Changing it requires restarting the frontend server.
 
 The local servers bind to loopback. A catalogue with no active canonical
 products legitimately displays an empty state; tests do not populate the
-development database. Actual catalogue image links, when present and
-accepted by the display policy, may be loaded by the normal browser.
+development database. Product details are available at `/products/:id`
+for existing active canonical IDs. Returning from a detail page preserves
+the discovery state for the current app session. Price comparison shows
+stored observations, never a live retailer quote. Actual catalogue image
+links, when present and accepted by the display policy, may be loaded
+by the normal browser.
 
 ## Tests and build
 
@@ -81,7 +88,13 @@ npm.cmd run test:local-api
 ```
 
 The opt-in test suite performs read-only local API requests and blocks
-external image traffic. It is not a retailer integration test.
+external image traffic. It covers discovery, real detail/price API errors,
+and the populated detail/price comparison path when eligible local data
+is available. The populated path explicitly skips on an empty catalogue
+or oversized first comparison. For populated validation, use a separate
+disposable database with synthetic fixtures and all collection disabled;
+never populate or reset the ordinary development database just to pass
+a test. It is not a retailer integration test.
 
 Other commands:
 

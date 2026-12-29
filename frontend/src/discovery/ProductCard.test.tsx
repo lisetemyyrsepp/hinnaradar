@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router';
 import type { ProductSummary } from '../api/types';
 import { ProductCard } from './ProductCard';
 
@@ -16,7 +17,7 @@ const sample: ProductSummary = {
 };
 
 function card(product: ProductSummary = sample) {
-  return <ul><ProductCard product={product} /></ul>;
+  return <MemoryRouter><ul><ProductCard product={product} /></ul></MemoryRouter>;
 }
 
 describe('product cards', () => {
@@ -24,6 +25,7 @@ describe('product cards', () => {
     render(card());
     const article = screen.getByRole('article', { name: 'Näidistoode' });
     expect(within(article).getByRole('heading', { name: 'Näidistoode', level: 3 })).toBeVisible();
+    expect(within(article).getByRole('link', { name: 'Näidistoode' })).toHaveAttribute('href', '/products/1');
     expect(within(article).getByText('Näidisbränd')).toBeVisible();
     expect(within(article).getByText('Näidiskategooria')).toBeVisible();
     expect(within(article).getByText('Kogus: 400 g')).toBeVisible();
@@ -48,7 +50,7 @@ describe('product cards', () => {
     expect(screen.getByText('Muutuv kaal')).toBeVisible();
     expect(screen.getByText('Kogus: 400 g')).toBeVisible();
     expect(screen.queryByText(/€|laos|hind:/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: sample.name })).toHaveAttribute('href', '/products/1');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

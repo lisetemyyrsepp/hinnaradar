@@ -1,28 +1,8 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
+import { Link } from 'react-router';
+import { ProductImage } from './ProductImage';
 import type { ProductSummary } from '../api/types';
 import { formatProductQuantity, safeProductImageUrl } from './productPresentation';
-
-function ProductImage({ url }: { url: string | null }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="product-card-media">
-      {url !== null && !failed ? (
-        <img
-          src={url}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <div className="product-image-placeholder">
-          <span>Pilt puudub</span>
-        </div>
-      )}
-    </div>
-  );
-}
 
 export function ProductCard({ product }: { product: ProductSummary }) {
   const nameId = useId();
@@ -35,7 +15,9 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         <ProductImage key={url ?? 'no-image'} url={url} />
         <div className="product-card-body">
           {product.brand && <p className="product-card-brand">{product.brand.name}</p>}
-          <h3 id={nameId} className="product-card-name">{product.name}</h3>
+          <h3 id={nameId} className="product-card-name">
+            <Link to={'/products/' + product.id}>{product.name}</Link>
+          </h3>
           {product.category && <p className="product-card-category">{product.category.name}</p>}
           <div className="product-card-attributes">
             <p className="product-card-quantity">{quantity === null ? 'Kogus teadmata' : 'Kogus: ' + quantity}</p>

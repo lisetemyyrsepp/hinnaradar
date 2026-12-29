@@ -14,10 +14,11 @@ interface SearchSnapshot {
 }
 
 /** The request object's identity is the revision, including explicit retry. */
-export function useProductSearch(request: SearchRequest): ProductSearchState {
+export function useProductSearch(request: SearchRequest, enabled = true): ProductSearchState {
   const [snapshot, setSnapshot] = useState<SearchSnapshot | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     void searchProducts(request, controller.signal).then(
       page => {
@@ -32,7 +33,7 @@ export function useProductSearch(request: SearchRequest): ProductSearchState {
       },
     );
     return () => controller.abort();
-  }, [request]);
+  }, [request, enabled]);
 
   // A new submitted search must not display results from the previous request,
   // even before its effect starts. Ignore late responses after cleanup.
