@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
-import { localBackendOrigin } from './localBackendOrigin';
+import { localBackendOrigin } from './localBackendOrigin.ts';
 
 const apiProxy = {
   '/api': {

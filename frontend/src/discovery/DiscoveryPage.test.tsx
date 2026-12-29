@@ -1,8 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrandSummary, CategoryOption, Page, ProductSummary } from '../api/types';
-import { DiscoveryPage } from './DiscoveryPage';
+import { DiscoveryPage, useDiscoveryModel } from './DiscoveryPage';
+
+function TestDiscoveryPage() {
+  const model = useDiscoveryModel();
+  return <MemoryRouter><DiscoveryPage model={model} /></MemoryRouter>;
+}
 
 function product(id: number, name = 'Näidistoode ' + id): ProductSummary {
   return {
@@ -84,7 +90,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('product discovery', () => {
   it('loads the initial catalogue and both independent metadata lists', async () => {
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     expect(screen.getByRole('heading', { name: 'Toodete otsing' })).toBeVisible();
     expect(screen.getByRole('searchbox', { name: 'Toote nimi' })).toBeVisible();
@@ -101,7 +107,7 @@ describe('product discovery', () => {
 
   it('applies search and both selected filters only on submit', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     const q = 'õun & %_!';
     await user.type(screen.getByRole('searchbox'), q);
@@ -118,7 +124,7 @@ describe('product discovery', () => {
 
   it('supports keyboard submission', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     handlers['/api/products'] = url => json(page([product(2, 'Klaviatuuriga leitud')], url));
     await user.type(screen.getByRole('searchbox'), 'piim{Enter}');
@@ -128,7 +134,7 @@ describe('product discovery', () => {
 
   it('shows a validation message without making a request for an overlong query', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'a'.repeat(201) } });
     await user.click(screen.getByRole('button', { name: 'Otsi' }));
@@ -140,7 +146,7 @@ describe('product discovery', () => {
 
   it('clears form validation when the input is corrected', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'a'.repeat(201) } });
     await user.click(screen.getByRole('button', { name: 'Otsi' }));
@@ -152,7 +158,7 @@ describe('product discovery', () => {
   it('navigates between pages using the applied search rather than unsubmitted edits', async () => {
     handlers['/api/products'] = pagedProducts;
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     await user.type(screen.getByRole('searchbox'), 'piim');
     await user.click(screen.getByRole('button', { name: 'Otsi' }));
@@ -173,7 +179,7 @@ describe('product discovery', () => {
   it('returns to page zero on search submission from another page', async () => {
     handlers['/api/products'] = pagedProducts;
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     await user.click(screen.getByRole('button', { name: 'Järgmine' }));
     await screen.findByRole('heading', { name: 'Näidistoode 21' });
@@ -185,7 +191,7 @@ describe('product discovery', () => {
 
   it('resets the input, selected filters and applied request together', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     await user.type(screen.getByRole('searchbox'), 'piim');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Bränd' }), '2');
@@ -202,7 +208,7 @@ describe('product discovery', () => {
 
   it('shows no-results state without claiming prices or retailer availability', async () => {
     handlers['/api/products'] = url => json(page([], url));
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await screen.findByText('Tooteid ei leitud.');
     expect(screen.getByRole('heading', { name: 'Leitud tooteid: 0' })).toBeVisible();
     expect(screen.queryByRole('list', { name: 'Tooted' })).not.toBeInTheDocument();
@@ -212,7 +218,7 @@ describe('product discovery', () => {
   it('handles a beyond-end page after catalogue data changes and offers a return', async () => {
     handlers['/api/products'] = pagedProducts;
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     handlers['/api/products'] = url => json(page(Number(url.searchParams.get('page')) === 0 ? [product(1)] : [], url, 1));
     await user.click(screen.getByRole('button', { name: 'Järgmine' }));
@@ -228,7 +234,7 @@ describe('loading, failure and cancellation', () => {
   it('shows a loading state until the current request resolves', async () => {
     const pending = deferredResponse();
     handlers['/api/products'] = () => pending.promise;
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     expect(screen.getByText('Toodete laadimine…')).toBeVisible();
     expect(screen.queryByRole('list', { name: 'Tooted' })).not.toBeInTheDocument();
     await act(async () => pending.resolve(json(page([product(1)], calls('/api/products')[0].url))));
@@ -238,7 +244,7 @@ describe('loading, failure and cancellation', () => {
 
   it('shows a safe product error and retries the same failed criteria', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     handlers['/api/products'] = () => json({ code: 'DIAGNOSTIC', message: 'private error message' }, 503);
     await user.type(screen.getByRole('searchbox'), 'piim');
@@ -258,7 +264,7 @@ describe('loading, failure and cancellation', () => {
     handlers['/api/products'] = url => url.searchParams.has('q')
       ? json(page([product(2, 'Uus tulemus')], url))
       : pending.promise;
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await screen.findByRole('option', { name: 'Näidisbränd' });
     const first = calls('/api/products')[0];
     await user.type(screen.getByRole('searchbox'), 'uus');
@@ -272,7 +278,7 @@ describe('loading, failure and cancellation', () => {
 
   it('does not show the old results while a newly applied search is loading', async () => {
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await initialLoaded();
     const pending = deferredResponse();
     handlers['/api/products'] = () => pending.promise;
@@ -288,7 +294,7 @@ describe('loading, failure and cancellation', () => {
   it('aborts all three pending requests when the route unmounts', async () => {
     const pending = deferredResponse();
     for (const path of Object.keys(handlers)) handlers[path] = () => pending.promise;
-    const view = render(<DiscoveryPage />);
+    const view = render(<TestDiscoveryPage />);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     const requests = [...fetchMock.mock.calls];
     view.unmount();
@@ -301,7 +307,7 @@ describe('metadata filter options', () => {
   it('keeps discovery usable if only the brand request fails and permits an independent retry', async () => {
     handlers['/api/brands'] = () => json({ message: 'internal' }, 500);
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await screen.findByRole('heading', { name: 'Näidistoode 1' });
     await screen.findByRole('option', { name: 'Piimatooted' });
     await screen.findByRole('button', { name: 'Proovi brände uuesti' });
@@ -321,7 +327,7 @@ describe('metadata filter options', () => {
       url.searchParams.get('page') === '0' ? first : [{ id: 101, name: 'Viimane bränd' }], url, 101,
     ));
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await screen.findByRole('option', { name: 'Bränd 2' });
     const select = screen.getByRole('combobox', { name: 'Bränd' });
     await user.selectOptions(select, '2');
@@ -342,7 +348,7 @@ describe('metadata filter options', () => {
       ? json(page(first, url, 101))
       : json({ message: 'failure' }, 503);
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await screen.findByRole('option', { name: 'Kategooria 5' });
     const select = screen.getByRole('combobox', { name: 'Kategooria' });
     await user.selectOptions(select, '5');
@@ -365,7 +371,7 @@ describe('metadata filter options', () => {
       url.searchParams.get('page') === '0' ? first : [{ id: 100, name: 'Bränd 100' }], url, 101,
     ));
     const user = userEvent.setup();
-    render(<DiscoveryPage />);
+    render(<TestDiscoveryPage />);
     await screen.findByRole('button', { name: 'Laadi veel brände' });
     await user.click(screen.getByRole('button', { name: 'Laadi veel brände' }));
     await screen.findByText('Valikud võisid laadimise ajal muutuda. Värskenda lehte.');

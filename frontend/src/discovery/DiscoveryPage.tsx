@@ -8,13 +8,13 @@ import type { SearchDraft } from './searchState';
 import { useFilterOptions } from './useFilterOptions';
 import { useProductSearch } from './useProductSearch';
 
-export function DiscoveryPage() {
+export function useDiscoveryModel(enabled = true) {
   const [draft, setDraft] = useState(emptyDraft);
   const [request, setRequest] = useState(initialSearch);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
-  const brands = useFilterOptions(listBrands);
-  const categories = useFilterOptions(listCategories);
-  const products = useProductSearch(request);
+  const brands = useFilterOptions(listBrands, enabled);
+  const categories = useFilterOptions(listCategories, enabled);
+  const products = useProductSearch(request, enabled);
 
   function changeDraft<K extends keyof SearchDraft>(key: K, value: SearchDraft[K]) {
     setDraft(previous => ({ ...previous, [key]: value }));
@@ -38,6 +38,19 @@ export function DiscoveryPage() {
     draft.brandId !== (request.brandId === undefined ? '' : String(request.brandId)) ||
     draft.categoryId !== (request.categoryId === undefined ? '' : String(request.categoryId));
 
+  return {
+    draft, request, validationMessage, brands, categories, products, changeDraft, submit, reset, unapplied,
+    selectPage(page: number) {
+      if (canRequestPage(page, request.size)) setRequest(previous => ({ ...previous, page }));
+    },
+    retry() { setRequest(previous => ({ ...previous })); },
+  };
+}
+
+export function DiscoveryPage({ model }: { model: ReturnType<typeof useDiscoveryModel> }) {
+  const {
+    draft, validationMessage, brands, categories, products, changeDraft, submit, reset, unapplied, selectPage, retry,
+  } = model;
   return (
     <section aria-labelledby="discovery-title" className="discovery">
       <h1 id="discovery-title">Toodete otsing</h1>
@@ -66,11 +79,7 @@ export function DiscoveryPage() {
         </div>
         {unapplied && !validationMessage && <p className="filter-hint">Muudatuste rakendamiseks vajuta „Otsi”.</p>}
       </form>
-      <ProductResults state={products}
-        onPage={page => {
-          if (canRequestPage(page, request.size)) setRequest(previous => ({ ...previous, page }));
-        }}
-        onRetry={() => setRequest(previous => ({ ...previous }))} />
+      <ProductResults state={products} onPage={selectPage} onRetry={retry} />
     </section>
   );
 }

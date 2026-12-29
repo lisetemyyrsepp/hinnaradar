@@ -1,6 +1,8 @@
-import { Link, NavLink, Route, Routes } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useMatch } from 'react-router';
 
-import { DiscoveryPage } from './discovery/DiscoveryPage';
+import { DiscoveryPage, useDiscoveryModel } from './discovery/DiscoveryPage';
+import { ProductDetailsPage } from './details/ProductDetailsPage';
 
 function NotFoundPage() {
   return (
@@ -13,6 +15,18 @@ function NotFoundPage() {
 }
 
 export function App() {
+  const discovery = useDiscoveryModel(useMatch('/') !== null);
+  const { pathname } = useLocation();
+  const previousPath = useRef(pathname);
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname;
+      main.current?.focus();
+    }
+  }, [pathname]);
+
   return (
     <>
       <a className="skip-link" href="#main-content">Liigu sisu juurde</a>
@@ -24,9 +38,10 @@ export function App() {
           </nav>
         </div>
       </header>
-      <main className="container main-content" id="main-content" tabIndex={-1}>
+      <main ref={main} className="container main-content" id="main-content" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<DiscoveryPage />} />
+          <Route path="/" element={<DiscoveryPage model={discovery} />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

@@ -23,11 +23,12 @@ function mergeById<T extends FilterOption>(previous: T[], next: T[]): T[] {
 }
 
 /** Bounded, explicitly paginated filter metadata; pages are not search facets. */
-export function useFilterOptions<T extends FilterOption>(fetchPage: FetchOptions<T>) {
+export function useFilterOptions<T extends FilterOption>(fetchPage: FetchOptions<T>, enabled = true) {
   const [request, setRequest] = useState<Request>({ page: 0 });
   const [snapshot, setSnapshot] = useState<Snapshot<T> | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     void fetchPage({ page: request.page, size: MAX_PAGE_SIZE }, controller.signal).then(
       page => {
@@ -52,7 +53,7 @@ export function useFilterOptions<T extends FilterOption>(fetchPage: FetchOptions
       },
     );
     return () => controller.abort();
-  }, [fetchPage, request]);
+  }, [fetchPage, request, enabled]);
 
   const status = snapshot?.request === request ? snapshot.status : 'loading';
   const lastPage = snapshot?.lastPage ?? null;

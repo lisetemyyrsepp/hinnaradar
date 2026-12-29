@@ -1,8 +1,14 @@
-import { render, screen, within } from '@testing-library/react';
+import { render as testingRender, screen, within } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Page, ProductSummary } from '../api/types';
 import { ProductResults } from './ProductResults';
+
+function render(element: ReactElement) {
+  return testingRender(element, { wrapper: MemoryRouter });
+}
 
 function product(id: number): ProductSummary {
   return {
